@@ -74,7 +74,7 @@ const categoryIcons = [
 
         <nav aria-label="按内容方向浏览" class="mt-6 pt-5 grid grid-cols-3 gap-2.5 sm:gap-3 border-t border-[var(--border-subtle)]">
             {categoryDefs.map((category, index) => (
-                <a href={getCategoryUrl(category.name)} class="hero-category group flex flex-col sm:flex-row items-center gap-2 sm:gap-3 min-w-0 rounded-2xl px-2.5 py-3 sm:px-4 sm:py-3.5 bg-[var(--card-bg)] border border-[var(--border-subtle)]">
+                <a href={getCategoryUrl(category.name)} class="hero-category group flex flex-col sm:flex-row items-center gap-2 sm:gap-3 min-w-0 rounded-2xl px-2.5 py-3 sm:px-4 sm:py-3.5 bg-[var(--card-bg)]/70">
                     <span class:list={["flex items-center justify-center shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl", index === 1 ? "bg-[var(--rose-soft)] text-[var(--rose)]" : "bg-[var(--primary-soft)] text-[var(--primary)]"]}>
                         <Icon name={categoryIcons[index]} class="text-lg sm:text-xl" />
                     </span>
@@ -91,11 +91,9 @@ const categoryIcons = [
 
 <style>
     .hero-card {
-        border: 1px solid var(--border-subtle);
         border-radius: var(--radius-xl);
         background:
             linear-gradient(125deg, var(--card-solid) 12%, var(--primary-soft) 58%, var(--rose-soft) 100%);
-        box-shadow: var(--shadow-card);
         isolation: isolate;
     }
 
@@ -149,12 +147,11 @@ const categoryIcons = [
         box-shadow: 0 14px 28px -12px var(--primary);
     }
     .hero-category {
-        transition: transform 250ms var(--ease-out), border-color 250ms, box-shadow 250ms;
+        transition: transform 250ms var(--ease-out), background-color 250ms;
     }
     .hero-category:hover {
         transform: translateY(-2px);
-        border-color: var(--link-underline);
-        box-shadow: var(--shadow-card);
+        background: var(--card-bg);
     }
     .bio-toggle[aria-expanded="true"] .bio-toggle-icon {
         transform: rotate(180deg);

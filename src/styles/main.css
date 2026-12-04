@@ -108,13 +108,14 @@
         background: linear-gradient(135deg, var(--primary), var(--rose));
         box-shadow: 0 0 0 4px var(--primary-soft);
     }
+    /* 内容区块（文章头/正文/关于/分类/归档）：刻意不做成带边框的卡片。
+       文字直接落在页面底上，区块之间靠留白分隔（调用方控制 gap），
+       只保留圆角 + 裁切，给封面图这类媒体一个边界。 */
     .content-card {
-        @apply card-base;
+        overflow: hidden;
         border-radius: var(--radius-xl);
     }
     .page-hero {
-        @apply card-base;
-        border-radius: var(--radius-xl);
         padding: 1.25rem;
     }
     @media (min-width: 640px) {

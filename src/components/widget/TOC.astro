@@ -16,8 +16,8 @@ const headings = Astro.props.headings ?? [];
  * 左侧目录（TOC）
  *
  * 两种形态，由 `data-mode` 单点切换（值由 JS 的 matchMedia 决定，CSS 不重复写断点）：
- *   rail   —— 视口 ≥ 1280px（= tailwind 的 xl）：左侧固定竖栏，收起后留一枚竖排「目录」标签
- *   drawer —— 视口 < 1280px：右下角悬浮按钮 → 从左侧滑出的抽屉
+ *   rail   —— 视口 ≥ 1280px（= tailwind 的 xl）：左侧固定竖栏，收起后原位置留一枚「目录」胶囊
+ *   drawer —— 视口 < 1280px：右下角悬浮按钮 → 从左侧滑出的抽屉（按钮常驻，打开后原地变为关闭）
  *
  * 断点必须和 `#main-grid` 的 `xl:grid-cols-[auto_minmax(0,1fr)_12.5rem]` 对齐，
  * 而且 tailwind 的 xl 是 px 断点，所以这里也只能用 px（别改成 em，em 相对默认字号会错位）。
@@ -93,14 +93,20 @@ const enabled = tocItems.length > 0;
                 </div>
             </aside>
 
-            <button type="button" class="toc-tab" aria-label="展开目录" aria-controls="toc-list">
+            <!-- 收起态入口：固定在面板头部同一位置（top / left 与 .toc-panel 完全一致），
+                 状态切换时入口不移动，只是面板与胶囊互斥淡入淡出。
+                 默认收起（aria-expanded="false"），点击后展开为完整目录。 -->
+            <button type="button" class="toc-tab" aria-label="展开目录" aria-expanded="false" aria-controls="toc-list">
+                <Icon name="material-symbols:toc-rounded" class="toc-tab-icon"></Icon>
                 <span class="toc-tab-text">目录</span>
-                <Icon name="material-symbols:chevron-right-rounded" class="toc-tab-icon"></Icon>
             </button>
         </div>
 
-        <button type="button" class="toc-fab" aria-label="打开文章目录" aria-controls="toc-list">
-            <Icon name="material-symbols:toc-rounded"></Icon>
+        <!-- 抽屉模式的悬浮入口：打开后保持在原位并切换为关闭态，
+             不在打开时消失（aria-expanded 同步状态，反馈清晰） -->
+        <button type="button" class="toc-fab" aria-label="打开文章目录" aria-expanded="false" aria-controls="toc-list">
+            <Icon name="material-symbols:toc-rounded" class="toc-icon toc-fab-open"></Icon>
+            <Icon name="material-symbols:close-rounded" class="toc-icon toc-fab-close"></Icon>
         </button>
     </div>
 </toc-nav>}
@@ -285,12 +291,6 @@ const enabled = tocItems.length > 0;
     }
 
     /* ---------------- rail：左侧固定竖栏（对齐栅格第一列） ---------------- */
-    /* 收起后栅格的第一列也归零（MainGridLayout 的 .toc-slot 跟着 data-toc-rail 走），
-       竖排标签的 right 正是拿这一列算的，所以把变量一起置 0 ——
-       标签落回内容区左边缘，不会再悬在正文上面。 */
-    .toc-root[data-mode="rail"][data-open="false"] {
-        --toc-col-w: 0rem;
-    }
     .toc-root[data-mode="rail"] .toc-panel {
         position: absolute;
         top: 5.5rem;
@@ -308,32 +308,36 @@ const enabled = tocItems.length > 0;
         pointer-events: none;
         transition: opacity 0.2s, transform 0.2s, visibility 0s linear 0.2s;
     }
-    /* 收起后留在这一列右边缘（也就是正文左边）的竖排标签 */
+    /* 收起态入口：与面板头部同位（top / left 与 .toc-panel 一致），
+       收起 ⇄ 展开时控制入口不移动，面板与胶囊在同一位置互斥淡入淡出。
+       位置真相与 .toc-panel 保持同一组变量，改面板位置时这里跟着走。 */
     .toc-tab {
         position: absolute;
-        top: 50%;
-        right: calc(100% - var(--toc-gutter) - var(--toc-col-w));
-        display: flex;
-        flex-direction: column;
+        top: 5.5rem;
+        left: var(--toc-gutter);
+        display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.75rem 0.4375rem;
-        border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+        gap: 0.3125rem;
+        padding: 0.4375rem 0.6875rem;
+        border-radius: 999px;
         background: var(--card-bg);
         border: 1px solid var(--border-subtle);
-        border-right: none;
-        color: var(--toc-fg-3);
+        box-shadow: var(--toc-shadow);
+        color: var(--toc-fg-2);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1;
         cursor: pointer;
         opacity: 0;
         visibility: hidden;
-        transform: translateY(-50%) translateX(0.5rem);
+        transform: translateY(-0.375rem);
         pointer-events: none;
         transition: opacity 0.2s, transform 0.2s, color 0.2s, visibility 0s linear 0.2s;
     }
     .toc-root[data-mode="rail"][data-open="false"] .toc-tab {
         opacity: 1;
         visibility: visible;
-        transform: translateY(-50%) translateX(0);
+        transform: translateY(0);
         pointer-events: auto;
         transition: opacity 0.2s, transform 0.2s, color 0.2s, visibility 0s;
     }
@@ -341,11 +345,7 @@ const enabled = tocItems.length > 0;
         color: var(--primary);
     }
     .toc-tab-text {
-        writing-mode: vertical-rl;
-        font-size: 0.75rem;
-        font-weight: 500;
-        letter-spacing: 0.18em;
-        line-height: 1;
+        letter-spacing: 0.08em;
     }
     .toc-tab-icon {
         font-size: 1rem;
@@ -385,7 +385,8 @@ const enabled = tocItems.length > 0;
         pointer-events: auto;
     }
 
-    /* 悬浮入口按钮 */
+    /* 悬浮入口按钮：抽屉打开时保持在原位、图标切换为关闭，
+       打开/关闭始终是同一个按钮，不随状态移动或消失 */
     .toc-fab {
         position: absolute;
         right: calc(1.25rem + env(safe-area-inset-right, 0px));
@@ -407,20 +408,26 @@ const enabled = tocItems.length > 0;
         pointer-events: none;
         transition: opacity 0.2s, visibility 0s linear 0.2s, transform 0.18s, color 0.18s;
     }
-    .toc-root[data-mode="drawer"][data-open="false"] .toc-fab {
+    .toc-root[data-mode="drawer"] .toc-fab {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;
         transition: opacity 0.2s, visibility 0s, transform 0.18s, color 0.18s;
     }
-    .toc-root[data-mode="drawer"][data-open="false"] .toc-fab:hover {
+    .toc-root[data-mode="drawer"] .toc-fab:hover {
         transform: scale(1.06);
         color: var(--primary);
     }
-    .toc-root[data-mode="drawer"][data-open="false"] .toc-fab:active {
+    .toc-root[data-mode="drawer"] .toc-fab:active {
         transform: scale(0.94);
     }
     .toc-root[data-mode="rail"] .toc-fab {
+        display: none;
+    }
+
+    /* FAB 双图标按打开状态互斥显示（状态反馈的一部分） */
+    .toc-root[data-mode="drawer"][data-open="true"] .toc-fab-open,
+    .toc-root[data-mode="drawer"][data-open="false"] .toc-fab-close {
         display: none;
     }
 
@@ -507,7 +514,7 @@ const enabled = tocItems.length > 0;
 			this.scroller?.addEventListener("click", this.onListClick);
 			this.toggleBtn?.addEventListener("click", this.onToggleClick);
 			this.tabBtn?.addEventListener("click", this.onOpenClick);
-			this.fabBtn?.addEventListener("click", this.onOpenClick);
+			this.fabBtn?.addEventListener("click", this.onFabClick);
 			this.scrim?.addEventListener("click", this.onCloseClick);
 			window.addEventListener("scroll", this.onScroll, { passive: true });
 			window.addEventListener("resize", this.onResize, { passive: true });
@@ -533,7 +540,7 @@ const enabled = tocItems.length > 0;
 			this.scroller?.removeEventListener("click", this.onListClick);
 			this.toggleBtn?.removeEventListener("click", this.onToggleClick);
 			this.tabBtn?.removeEventListener("click", this.onOpenClick);
-			this.fabBtn?.removeEventListener("click", this.onOpenClick);
+			this.fabBtn?.removeEventListener("click", this.onFabClick);
 			this.scrim?.removeEventListener("click", this.onCloseClick);
 			window.removeEventListener("scroll", this.onScroll);
 			window.removeEventListener("resize", this.onResize);
@@ -553,6 +560,11 @@ const enabled = tocItems.length > 0;
 
 		private onOpenClick = (): void => {
 			this.setOpen(true);
+		};
+
+		/** FAB 是抽屉模式的唯一入口，常驻原地：开 → 关、关 → 开 */
+		private onFabClick = (): void => {
+			this.setOpen(!this.open);
 		};
 
 		private onCloseClick = (): void => {
@@ -620,6 +632,12 @@ const enabled = tocItems.length > 0;
 			this.root.dataset.mode = this.mode;
 			this.root.dataset.open = String(this.open);
 			this.toggleBtn?.setAttribute("aria-expanded", String(this.open));
+			// FAB 常驻，aria 状态跟着 open 走，让开关语义对读屏清晰
+			this.fabBtn?.setAttribute("aria-expanded", String(this.open));
+			this.fabBtn?.setAttribute(
+				"aria-label",
+				this.open ? "关闭文章目录" : "打开文章目录",
+			);
 
 			if (this.mode === "drawer") {
 				this.panel?.setAttribute("role", "dialog");

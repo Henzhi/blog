@@ -29,16 +29,10 @@ const className = Astro.props.class;
 </widget-layout>
 
 <style define:vars={{ collapsedHeight }}>
+    /* 侧栏小部件不做带边框的卡片：section-label 已经是视觉锚点，
+       部件之间靠侧栏自身的 gap 留白分隔，避免右栏一片「盒子堆叠」。 */
     .sidebar-card {
-        border: 1px solid var(--border-subtle);
         border-radius: var(--radius-lg);
-        background: var(--card-bg);
-        box-shadow: var(--shadow-card);
-        backdrop-filter: blur(16px);
-        transition: box-shadow 300ms, border-color 300ms, transform 300ms var(--ease-out);
-    }
-    .sidebar-card:hover {
-        border-color: var(--link-underline);
     }
     .collapsed {
         height: var(--collapsedHeight);

@@ -232,7 +232,10 @@ PROBE = """
     panelVis: cs(panel) ? cs(panel).visibility : null,
     panelInert: panel ? panel.hasAttribute('inert') : null,
     tabBox: box(tab), tabVis: cs(tab) ? cs(tab).visibility : null,
+    tabExpanded: tab ? tab.getAttribute('aria-expanded') : null,
     fabBox: box(fab), fabVis: cs(fab) ? cs(fab).visibility : null,
+    fabExpanded: fab ? fab.getAttribute('aria-expanded') : null,
+    fabLabel: fab ? fab.getAttribute('aria-label') : null,
     articleBox: ab,
     sidebarBox: box(side),
     // 正文是否落在视口正中
@@ -367,11 +370,11 @@ def suite(page, base, deep, shallow):
     check("D7 正文左移量与几何推导一致（148px）",
           before["articleBox"]["x"] - c["articleBox"]["x"] == 148,
           f"左移={before['articleBox']['x'] - c['articleBox']['x']}px")
-    # 标签跟着占位列一起收：落到内容区左边缘，也就是展开时面板的左边缘，
-    # 否则它会停在原来的 12.5rem 处、悬在正文上面
-    check("D8 收起后标签落到内容区左边缘，不再悬在正文上",
-          c["tabBox"]["x"] + c["tabBox"]["w"] == before["panelBox"]["x"],
-          f"标签右={c['tabBox']['x'] + c['tabBox']['w']} 面板左={before['panelBox']['x']}")
+    # 收起态入口必须与面板头部同位（同列、同高），状态切换时入口不移动
+    check("D8 收起后入口固定在面板头部原位（同列同高，不随状态移动）",
+          c["tabBox"]["x"] == before["panelBox"]["x"]
+          and c["tabBox"]["y"] == before["panelBox"]["y"],
+          f"入口=({c['tabBox']['x']},{c['tabBox']['y']}) 面板头=({before['panelBox']['x']},{before['panelBox']['y']})")
     page.shot("03-rail-collapsed.png")
     page.js(f"({CLICK_SEL})('.toc-tab')")
     time.sleep(1.0)
@@ -425,12 +428,20 @@ def suite(page, base, deep, shallow):
     check("G1 抽屉打开且左边缘贴齐 0", g["open"] == "true" and g["panelBox"]["x"] == 0,
           f"x={g['panelBox']['x']}")
     check("G2 面板不再 inert", g["panelInert"] is False)
-    check("G3 打开时入口按钮让位", g["fabVis"] == "hidden")
+    # FAB 常驻原地，打开后切换为关闭态（图标 / aria-expanded / aria-label 同步）
+    check("G3 打开时 FAB 常驻原地并切换为关闭态",
+          g["fabVis"] == "visible" and g["fabExpanded"] == "true"
+          and g["fabLabel"] == "关闭文章目录",
+          f"vis={g['fabVis']} expanded={g['fabExpanded']} label={g['fabLabel']}")
     page.shot("05-mobile-open.png")
     slug2 = page.js(f"({CLICK_ITEM})(3)")
     time.sleep(1.3)
     h = page.js(f"({AFTER_CLICK})({json.dumps(slug2)})")
     check("H1 点击后抽屉自动收起", page.js(PROBE)["open"] == "false")
+    h1probe = page.js(PROBE)
+    check("H1b FAB 恢复原打开态语义",
+          h1probe["fabExpanded"] == "false" and h1probe["fabLabel"] == "打开文章目录",
+          f"expanded={h1probe['fabExpanded']} label={h1probe['fabLabel']}")
     check("H2 页面滚到目标章节", abs(h["headingTop"] - NAVBAR_OFFSET) <= 6, f"headingTop={h['headingTop']}")
     check("H3 目标项高亮", h["active"] == slug2)
     page.shot("06-mobile-after-jump.png")

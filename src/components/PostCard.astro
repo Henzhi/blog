@@ -32,7 +32,7 @@ const visibleTags = tags
 ---
 
 <article class:list={["post-card", className]} style={style}>
-    <a href={url} aria-label={`阅读：${title}`} class="post-card-link group block rounded-[var(--radius-lg)] bg-[var(--card-bg)] border border-[var(--border-subtle)] p-5 sm:p-6">
+    <a href={url} aria-label={`阅读：${title}`} class="post-card-link group block py-7 sm:py-8">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-3 py-1 text-[0.8125rem] font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
@@ -80,17 +80,19 @@ const visibleTags = tags
 </article>
 
 <style>
+    /* 文章列表 = 无边框的纵向条目：条目之间一条细分隔线，
+       悬停只做文字变色 + 轻微行底色，不再抬升卡片。 */
     .post-card {
         content-visibility: auto;
         contain-intrinsic-size: auto 220px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .post-card:last-child {
+        border-bottom: none;
     }
     .post-card-link {
-        box-shadow: var(--shadow-card);
-        transition:
-            transform 300ms var(--ease-out),
-            border-color 300ms,
-            box-shadow 300ms,
-            background-color 300ms;
+        border-radius: var(--radius-lg);
+        transition: background-color 200ms;
     }
     .read-more {
         opacity: 0.75;
@@ -98,9 +100,7 @@ const visibleTags = tags
     }
     @media (hover: hover) {
         .post-card-link:hover {
-            transform: translateY(-3px);
-            border-color: var(--link-underline);
-            box-shadow: var(--shadow-card-hover);
+            background: var(--btn-plain-bg-hover);
         }
         .post-card-link:hover .read-more {
             opacity: 1;

@@ -29,7 +29,7 @@ function formatYearMonth(date: Date) {
 ---
 
 <MainGridLayout title="分类" description="按分类浏览：生活记录、学习笔记、教程笔记">
-    <div class="pt-2 pb-4 flex flex-col gap-5 sm:gap-6">
+    <div class="pt-2 pb-4 flex flex-col gap-8 sm:gap-10">
         <header class="content-card onload-animation">
             <div class="p-5 sm:p-7">
                 <div class="page-kicker">CATEGORIES</div>
@@ -40,7 +40,7 @@ function formatYearMonth(date: Date) {
             </div>
         </header>
 
-        <div class="flex flex-col gap-5 sm:gap-6">
+        <div class="flex flex-col gap-8 sm:gap-10">
             {groups.map((g, i) => (
                 <section class="content-card onload-animation" style={`animation-delay: ${100 + i * 60}ms`} aria-labelledby={`category-${i}`}>
                     <div class="p-5 sm:p-6">

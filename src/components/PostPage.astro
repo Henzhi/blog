@@ -8,7 +8,8 @@ const { page } = Astro.props;
 let delay = 0;
 const interval = 50;
 ---
-<div class="mb-4 flex flex-col gap-4">
+<!-- 条目间距由 PostCard 自身的纵向 padding + 分隔线承担，这里不再叠加 gap -->
+<div class="mb-4 flex flex-col">
     {page.data.map((entry: CollectionEntry<"posts">) => (
         <PostCard
                 entry={entry}
