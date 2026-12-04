@@ -1,0 +1,16 @@
+---
+interface Props {
+	title: string;
+	class?: string;
+	style?: string;
+}
+// Cosine 式分区标题：居中标签 + 两侧细分隔线
+const { title, style } = Astro.props;
+const className = Astro.props.class;
+---
+
+<div class:list={["flex items-center gap-4 sm:gap-6", className]} style={style}>
+    <span class="h-px flex-1 bg-[var(--border-subtle)]" aria-hidden="true"></span>
+    <h2 class="shrink-0 text-[0.875rem] font-semibold tracking-[0.28em] text-50">{title}</h2>
+    <span class="h-px flex-1 bg-[var(--border-subtle)]" aria-hidden="true"></span>
+</div>

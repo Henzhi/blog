@@ -36,9 +36,11 @@ rainbow-dark = linear-gradient(to right, oklch(0.70 0.10 0), oklch(0.70 0.10 30)
   --radius-md 0.75rem
   --radius-lg 1.25rem
   --radius-xl 1.75rem
-  --shadow-card 0 12px 36px -22px oklch(0.42 0.08 265 / 0.30)
-  --shadow-card-hover 0 22px 48px -24px oklch(0.50 0.14 280 / 0.38)
-  --shadow-nav 0 12px 32px -20px oklch(0.38 0.08 265 / 0.38)
+  /* 注意：stylus 会把 oklch(...) 里的 `/ 0.xx` 当除法（350/0.24≈1416，mod 360 后色相乱飞），
+     所有带 alpha 的 oklch 必须用 unquote 原样输出，不能交给 stylus 求值。 */
+  --shadow-card: unquote("0 12px 36px -22px oklch(0.42 0.08 350 / 0.30)")
+  --shadow-card-hover: unquote("0 22px 48px -24px oklch(0.50 0.14 350 / 0.38)")
+  --shadow-nav: unquote("0 12px 32px -20px oklch(0.38 0.08 350 / 0.38)")
   --ease-out cubic-bezier(0.16, 1, 0.3, 1)
 
 /* An util to define variables that vary with light and dark mode */
@@ -52,53 +54,53 @@ define(vars)
         {key}: value[1]
 
 define({
-  /* 雾蓝为主、樱粉为辅；彩色只承担识别和交互反馈。 */
-  --primary: oklch(0.53 0.16 268) oklch(0.76 0.14 268)
-  --primary-soft: oklch(0.95 0.035 268) oklch(0.30 0.055 268)
+  /* 樱粉为主、玫红为辅（Cosine 式粉色单色体系）；彩色只承担识别和交互反馈。 */
+  --primary: oklch(0.62 0.19 350) oklch(0.76 0.14 350)
+  --primary-soft: oklch(0.95 0.035 350) oklch(0.30 0.055 350)
   --rose: oklch(0.61 0.17 12) oklch(0.74 0.15 12)
   --rose-soft: oklch(0.95 0.035 12) oklch(0.30 0.05 12)
-  --accent-muted: oklch(0.45 0.08 268) oklch(0.55 0.06 268)
-  --page-bg: oklch(0.975 0.012 268) oklch(0.155 0.022 268)
-  --card-bg: oklch(0.995 0.004 268 / 0.94) oklch(0.215 0.026 268 / 0.94)
-  --card-solid: white oklch(0.215 0.026 268)
-  --bg-elevated: white oklch(0.255 0.025 268)
-  --border-subtle: oklch(0.40 0.06 268 / 0.13) oklch(0.75 0.06 268 / 0.13)
-  --ambient-blue: oklch(0.82 0.10 255 / 0.24) oklch(0.55 0.13 260 / 0.11)
-  --ambient-rose: oklch(0.84 0.10 15 / 0.20) oklch(0.58 0.13 15 / 0.09)
+  --accent-muted: oklch(0.45 0.08 350) oklch(0.55 0.06 350)
+  --page-bg: oklch(0.976 0.012 350) oklch(0.155 0.022 350)
+  --card-bg: unquote("oklch(0.995 0.004 350 / 0.94)") unquote("oklch(0.215 0.026 350 / 0.94)")
+  --card-solid: white oklch(0.215 0.026 350)
+  --bg-elevated: white oklch(0.255 0.025 350)
+  --border-subtle: unquote("oklch(0.40 0.06 350 / 0.13)") unquote("oklch(0.75 0.06 350 / 0.13)")
+  --ambient-blue: unquote("oklch(0.85 0.09 340 / 0.24)") unquote("oklch(0.56 0.12 340 / 0.11)")
+  --ambient-rose: unquote("oklch(0.84 0.10 15 / 0.20)") unquote("oklch(0.58 0.13 15 / 0.09)")
 
-  --btn-content: oklch(0.50 0.15 268) oklch(0.82 0.11 268)
+  --btn-content: oklch(0.50 0.15 350) oklch(0.82 0.11 350)
 
-  --btn-regular-bg: oklch(0.94 0.04 268) oklch(0.32 0.055 268)
-  --btn-regular-bg-hover: oklch(0.91 0.065 268) oklch(0.38 0.07 268)
-  --btn-regular-bg-active: oklch(0.87 0.08 268) oklch(0.43 0.075 268)
+  --btn-regular-bg: oklch(0.94 0.04 350) oklch(0.32 0.055 350)
+  --btn-regular-bg-hover: oklch(0.91 0.065 350) oklch(0.38 0.07 350)
+  --btn-regular-bg-active: oklch(0.87 0.08 350) oklch(0.43 0.075 350)
 
-  --btn-plain-bg-hover: oklch(0.94 0.035 268) oklch(0.30 0.045 268)
-  --btn-plain-bg-active: oklch(0.91 0.05 268) oklch(0.27 0.04 268)
+  --btn-plain-bg-hover: oklch(0.94 0.035 350) oklch(0.30 0.045 350)
+  --btn-plain-bg-active: oklch(0.91 0.05 350) oklch(0.27 0.04 350)
 
-  --btn-card-bg-hover: oklch(0.97 0.02 268) oklch(0.29 0.04 268)
-  --btn-card-bg-active: oklch(0.93 0.04 268) oklch(0.34 0.05 268)
+  --btn-card-bg-hover: oklch(0.97 0.02 350) oklch(0.29 0.04 350)
+  --btn-card-bg-active: oklch(0.93 0.04 350) oklch(0.34 0.05 350)
 
   --enter-btn-bg: var(--btn-regular-bg)
   --enter-btn-bg-hover: var(--btn-regular-bg-hover)
   --enter-btn-bg-active: var(--btn-regular-bg-active)
 
-  --deep-text: oklch(0.25 0.03 268)
-  --title-active: oklch(0.6 0.1 268)
-  --line-divider: oklch(0.40 0.06 268 / 0.12) oklch(0.75 0.06 268 / 0.12)
+  --deep-text: oklch(0.25 0.03 350)
+  --title-active: oklch(0.6 0.1 350)
+  --line-divider: unquote("oklch(0.40 0.06 350 / 0.12)") unquote("oklch(0.75 0.06 350 / 0.12)")
   --line-color: var(--line-divider)
   --meta-divider: black(0.2) white(0.2)
 
   --inline-code-bg: var(--btn-regular-bg)
   --inline-code-color: var(--btn-content)
-  --selection-bg: oklch(0.89 0.07 280) oklch(0.42 0.09 280)
-  --codeblock-selection: oklch(0.40 0.08 268)
-  --codeblock-bg: oklch(0.20 0.025 268) oklch(0.17 0.022 268)
-  --codeblock-topbar-bg: oklch(0.28 0.035 268) oklch(0.13 0.02 268)
+  --selection-bg: oklch(0.89 0.07 350) oklch(0.42 0.09 350)
+  --codeblock-selection: oklch(0.40 0.08 350)
+  --codeblock-bg: oklch(0.20 0.025 350) oklch(0.17 0.022 350)
+  --codeblock-topbar-bg: oklch(0.28 0.035 350) oklch(0.13 0.02 350)
   --license-block-bg: var(--card-bg)
-  --link-underline: oklch(0.84 0.08 268) oklch(0.52 0.10 268)
-  --link-hover: oklch(0.93 0.045 268) oklch(0.40 0.08 268)
-  --link-active: oklch(0.89 0.06 268) oklch(0.35 0.07 268)
-  --float-panel-bg: oklch(0.995 0.004 268 / 0.98) oklch(0.235 0.025 268 / 0.98)
+  --link-underline: oklch(0.84 0.08 350) oklch(0.52 0.10 350)
+  --link-hover: oklch(0.93 0.045 350) oklch(0.40 0.08 350)
+  --link-active: oklch(0.89 0.06 350) oklch(0.35 0.07 350)
+  --float-panel-bg: unquote("oklch(0.995 0.004 350 / 0.98)") unquote("oklch(0.235 0.025 350 / 0.98)")
 
   --scrollbar-bg-light: black(0.4)
   --scrollbar-bg-hover-light: black(0.5)
@@ -120,5 +122,5 @@ define({
   --admonitions-color-warning: oklch(0.7 0.14 60) oklch(0.75 0.14 60)
   --admonitions-color-caution: oklch(0.6 0.2 25) oklch(0.65 0.2 25)
 
-  --toc-btn-hover: oklch(0.93 0.03 268) oklch(0.25 0.035 268)
+  --toc-btn-hover: oklch(0.93 0.03 350) oklch(0.25 0.035 350)
 })

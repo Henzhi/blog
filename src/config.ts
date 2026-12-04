@@ -12,7 +12,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "生活记录、学习笔记与教程笔记",
 	lang: "zh_CN", // Language code, e.g. 'en', 'zh_CN', 'ja', etc.
 	themeColor: {
-		hue: 250, // 强调色固定为蓝（hue 250），仅用于链接与导航当前态
+		hue: 350, // 强调色固定为樱粉（hue 350，Cosine 式粉色体系），仅用于链接与导航当前态
 		fixed: true, // 锁定主题色，不向访客提供换色入口
 	},
 	banner: {
@@ -52,7 +52,7 @@ export const navBarConfig: NavBarConfig = {
 };
 
 export const profileConfig: ProfileConfig = {
-	avatar: "https://github.com/Henzhi.png?size=128", // GitHub 头像外链，Hero 里渲染
+	avatar: "https://github.com/Henzhi.png?size=128", // GitHub 头像外链，首页资料栏里渲染
 	name: "Henzhi",
 	bio: "个人记录型博客：写日常生活，整理学习笔记，也把折腾过的东西写成能照着做的教程。",
 	links: [

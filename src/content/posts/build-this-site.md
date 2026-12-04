@@ -5,6 +5,7 @@ description: Astro + Fuwari 静态站点，从自建服务器迁到 GitHub Pages
 tags: [Astro, 部署, GitHub Pages, 工程]
 category: 教程笔记
 draft: false
+featured: true
 ---
 
 第一版站点做完之后我自己都看不下去：一个字母方块当头像、项目状态用 `● 维护中` 这种纯文本凑、博客只有一篇 hello world。所以推倒重来了一遍，顺手把过程记下来。

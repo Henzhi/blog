@@ -1,51 +1,83 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import type { GetStaticPaths } from "astro";
-import { Icon } from "astro-icon/components";
 import Pagination from "../components/control/Pagination.astro";
-import Hero from "../components/Hero.astro";
+import FeaturedCard from "../components/FeaturedCard.astro";
 import PostPage from "../components/PostPage.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import ProfilePanel from "../components/widget/ProfilePanel.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
-import { url } from "../utils/url-utils";
+import { getPostUrlBySlug } from "../utils/url-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
 	const allBlogPosts = await getSortedPosts();
-	return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
+	// 精选（置顶）文章单独成区，不进分页列表，避免首页同篇出现两次
+	const featuredPosts = allBlogPosts.filter((p) => p.data.featured);
+	const restPosts = allBlogPosts.filter((p) => !p.data.featured);
+	return paginate(restPosts, { pageSize: PAGE_SIZE }).map((page) => ({
+		params: page.params,
+		props: { ...page.props, featuredPosts },
+	}));
 }) satisfies GetStaticPaths;
 // https://github.com/withastro/astro/issues/6507#issuecomment-1489916992
 
-const { page } = Astro.props;
+const { page, featuredPosts } = Astro.props;
 
 const isFirstPage = page.currentPage === 1;
+const featured: CollectionEntry<"posts">[] = isFirstPage
+	? (featuredPosts ?? [])
+	: [];
 ---
 
 <MainGridLayout>
     {isFirstPage ? (
-        <Hero></Hero>
+        <!-- 首页：左资料栏 + 右内容流（移动端资料栏堆叠在正文上方）。
+             整个骨架必须留在 main（swup 容器）内——#main-grid 跨页常驻，
+             改动它的列结构会让客户端导航后的其他页面布局错乱。 -->
+        <div class="grid grid-cols-1 lg:grid-cols-[14rem_minmax(0,1fr)] gap-10 lg:gap-12">
+            <ProfilePanel class="onload-animation"></ProfilePanel>
 
-        <section id="latest" class="section-header mt-10 mb-5 flex flex-wrap items-end justify-between gap-4 onload-animation" style="animation-delay: 150ms">
-            <div>
-                <div class="page-kicker">RECENT NOTES</div>
-                <h2 class="mt-2 text-[1.5rem] md:text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-90">最新文章</h2>
+            <div class="min-w-0">
+                {featured.length > 0 && (
+                    <section aria-label="置顶文章">
+                        <SectionHeading title="置顶文章" class="onload-animation mb-2"></SectionHeading>
+                        {featured.map((entry, index) => (
+                            <FeaturedCard
+                                    entry={entry}
+                                    title={entry.data.title}
+                                    url={getPostUrlBySlug(entry.slug)}
+                                    published={entry.data.published}
+                                    category={entry.data.category}
+                                    image={entry.data.image}
+                                    class="onload-animation"
+                                    style={`animation-delay: calc(var(--content-delay) + ${index * 60}ms);`}
+                            ></FeaturedCard>
+                        ))}
+                    </section>
+                )}
+
+                <SectionHeading title="文章列表" class="onload-animation mt-10 mb-2"
+                                style={`animation-delay: calc(var(--content-delay) + ${featured.length * 60}ms);`}></SectionHeading>
+                <PostPage page={page}></PostPage>
+
+                {page.lastPage > 1 && (
+                    <Pagination class="mx-auto onload-animation mt-8" page={page} style={`animation-delay: calc(var(--content-delay) + ${page.data.length * 50}ms)`}></Pagination>
+                )}
             </div>
-            <a href={url('/archive/')}
-               class="inline-flex items-center gap-1 min-h-10 px-4 rounded-full text-[0.875rem] font-medium text-50 bg-[var(--card-bg)] border border-[var(--border-subtle)] transition hover:text-[var(--primary)] hover:border-[var(--primary)] active:scale-[0.98]">
-                全部文章
-                <Icon name="material-symbols:arrow-right-alt-rounded" class="text-lg" />
-            </a>
-        </section>
+        </div>
     ) : (
-        <header class="page-hero onload-animation mb-6">
-            <div class="page-kicker">ARCHIVE</div>
-            <h1 class="mt-2 text-[length:var(--text-h1)] leading-tight font-semibold tracking-[-0.03em] text-90">文章列表</h1>
-            <p class="mt-2 text-[0.9375rem] text-50 tabular-nums">第 {page.currentPage} 页 / 共 {page.lastPage} 页</p>
-        </header>
-    )}
-
-    <PostPage page={page}></PostPage>
-
-    {page.lastPage > 1 && (
-        <Pagination class="mx-auto onload-animation mt-8" page={page} style={`animation-delay: calc(var(--content-delay) + ${page.data.length * 50}ms)`}></Pagination>
+        <>
+            <header class="page-hero onload-animation mb-6">
+                <div class="page-kicker">ARCHIVE</div>
+                <h1 class="mt-2 text-[length:var(--text-h1)] leading-tight font-semibold tracking-[-0.03em] text-90">文章列表</h1>
+                <p class="mt-2 text-[0.9375rem] text-50 tabular-nums">第 {page.currentPage} 页 / 共 {page.lastPage} 页</p>
+            </header>
+            <PostPage page={page}></PostPage>
+            {page.lastPage > 1 && (
+                <Pagination class="mx-auto onload-animation mt-8" page={page} style={`animation-delay: calc(var(--content-delay) + ${page.data.length * 50}ms)`}></Pagination>
+            )}
+        </>
     )}
 </MainGridLayout>

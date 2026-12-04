@@ -1,0 +1,125 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { Icon } from "astro-icon/components";
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
+import { formatDateToYYYYMMDD } from "../utils/date-utils";
+
+interface Props {
+	class?: string;
+	entry: CollectionEntry<"posts">;
+	title: string;
+	url: string;
+	published: Date;
+	category: string | null;
+	image: string;
+	style: string;
+}
+const { entry, title, url, published, category, image, style } = Astro.props;
+const className = Astro.props.class;
+
+const { remarkPluginFrontmatter } = await entry.render();
+const visibleTags: string[] = entry.data.tags
+	.map((tag: string) => tag.trim())
+	.filter(Boolean)
+	.slice(0, 3);
+---
+
+<article class:list={["featured-card", className]} style={style}>
+    <a href={url} aria-label={`阅读：${title}`} class="featured-card-link group block py-6 sm:py-7">
+        <div class="grid gap-5 sm:grid-cols-[2fr_3fr] sm:gap-6 items-center">
+            <!-- 封面：有图用图，无图用分类色块占位 -->
+            <div class="featured-cover relative overflow-hidden rounded-2xl aspect-[16/10] bg-[var(--primary-soft)]">
+                {image ? (
+                    <img src={image} alt="" loading="lazy" decoding="async"
+                         class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                ) : (
+                    <div class="absolute inset-0 grid place-items-center transition duration-500 group-hover:scale-[1.03]"
+                         aria-hidden="true">
+                        <Icon name="material-symbols:article-rounded"
+                              class="text-[3.5rem] text-[var(--primary)] opacity-35" />
+                    </div>
+                )}
+            </div>
+
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-30">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-3 py-1 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                        {category || i18n(I18nKey.uncategorized)}
+                    </span>
+                    <span class="inline-flex items-center gap-1 tabular-nums">
+                        <Icon name="material-symbols:calendar-month-outline-rounded" class="text-base" />
+                        <time>{formatDateToYYYYMMDD(published)}</time>
+                    </span>
+                    <span class="inline-flex items-center gap-1 tabular-nums">
+                        <Icon name="material-symbols:schedule-outline-rounded" class="text-base" />
+                        {remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
+                    </span>
+                </div>
+
+                <h3 class="mt-3 text-[1.125rem] sm:text-[1.25rem] leading-[1.4] font-semibold tracking-[-0.02em] [text-wrap:balance] text-black/90 dark:text-white/90 transition-colors group-hover:text-[var(--primary)]">
+                    {title}
+                </h3>
+
+                {remarkPluginFrontmatter.excerpt && (
+                    <p class="mt-2 text-[0.875rem] leading-[1.75] text-50 line-clamp-2">
+                        {remarkPluginFrontmatter.excerpt}
+                    </p>
+                )}
+
+                <div class="mt-4 flex items-center gap-3">
+                    {visibleTags.length > 0 && (
+                        <div class="hidden sm:flex min-w-0 items-center gap-2 text-[0.8125rem] text-30 truncate">
+                            {visibleTags.map((tag: string) => (
+                                <span class="inline-flex items-center gap-1 shrink-0">
+                                    <span class="text-[var(--primary)]">#</span>{tag}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                    <span class="featured-more ml-auto inline-flex items-center gap-1 rounded-full h-9 px-4 text-[0.8125rem] font-semibold text-white">
+                        more
+                        <Icon name="material-symbols:arrow-right-alt-rounded" class="text-base" />
+                    </span>
+                </div>
+            </div>
+        </div>
+    </a>
+</article>
+
+<style>
+    /* 置顶条目：与文章列表同款无边框条目 + 分隔线，悬停只做轻微底色与封面缩放 */
+    .featured-card {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 260px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .featured-card:last-child {
+        border-bottom: none;
+    }
+    .featured-card-link {
+        border-radius: var(--radius-lg);
+        transition: background-color 200ms;
+    }
+    .featured-more {
+        background: linear-gradient(110deg, var(--primary), var(--rose));
+        box-shadow: 0 8px 20px -12px var(--primary);
+        transition: transform 250ms var(--ease-out), box-shadow 250ms;
+    }
+    @media (hover: hover) {
+        .featured-card-link:hover {
+            background: var(--btn-plain-bg-hover);
+        }
+        .featured-card-link:hover .featured-more {
+            transform: translateX(3px);
+            box-shadow: 0 12px 24px -12px var(--primary);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .featured-cover img,
+        .featured-cover > div {
+            transition: none;
+        }
+    }
+</style>

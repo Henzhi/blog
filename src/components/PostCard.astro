@@ -19,8 +19,17 @@ interface Props {
 	draft: boolean;
 	style: string;
 }
-const { entry, title, url, published, tags, category, description, style } =
-	Astro.props;
+const {
+	entry,
+	title,
+	url,
+	published,
+	tags,
+	category,
+	description,
+	image,
+	style,
+} = Astro.props;
 const className = Astro.props.class;
 
 const { remarkPluginFrontmatter } = await entry.render();
@@ -33,48 +42,58 @@ const visibleTags = tags
 
 <article class:list={["post-card", className]} style={style}>
     <a href={url} aria-label={`阅读：${title}`} class="post-card-link group block py-7 sm:py-8">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-3 py-1 text-[0.8125rem] font-medium">
-                <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
-                {category || i18n(I18nKey.uncategorized)}
-            </span>
-            {entry.data.featured && (
-                <span class="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-[var(--rose)]">
-                    <Icon name="material-symbols:star-rounded" class="text-base" />
-                    精选
-                </span>
+        <div class:list={["grid gap-5 items-center", image && "sm:grid-cols-[2fr_3fr] sm:gap-6"]}>
+            {image && (
+                <div class="relative overflow-hidden rounded-2xl aspect-[16/10] bg-[var(--primary-soft)]">
+                    <img src={image} alt="" loading="lazy" decoding="async"
+                         class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                </div>
             )}
-            <time class="ml-auto font-mono text-[0.8125rem] tabular-nums text-30">
-                {formatDateToYYYYMMDD(published)}
-            </time>
-        </div>
-
-        <h2 class="mt-4 text-[1.25rem] sm:text-[1.375rem] leading-[1.45] font-semibold tracking-[-0.02em] [text-wrap:balance] text-black/90 dark:text-white/90 transition-colors group-hover:text-[var(--primary)]">
-            {title}
-        </h2>
-
-        {excerpt && (
-            <p class="mt-2.5 max-w-[44rem] text-[0.9375rem] sm:text-base leading-[1.75] text-50 line-clamp-2">
-                {excerpt}
-            </p>
-        )}
-
-        <div class="mt-5 pt-4 flex items-center gap-3 border-t border-[var(--border-subtle)] text-[0.8125rem] text-30">
-            <div class="hidden sm:flex min-w-0 items-center gap-2 truncate">
-                {visibleTags.map((tag) => (
-                    <span class="inline-flex items-center gap-1 shrink-0">
-                        <span class="text-[var(--primary)]">#</span>{tag}
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)] px-3 py-1 text-[0.8125rem] font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                        {category || i18n(I18nKey.uncategorized)}
                     </span>
-                ))}
+                    {entry.data.featured && (
+                        <span class="inline-flex items-center gap-1 text-[0.8125rem] font-medium text-[var(--rose)]">
+                            <Icon name="material-symbols:star-rounded" class="text-base" />
+                            精选
+                        </span>
+                    )}
+                    <time class="ml-auto font-mono text-[0.8125rem] tabular-nums text-30">
+                        {formatDateToYYYYMMDD(published)}
+                    </time>
+                </div>
+
+                <h2 class="mt-4 text-[1.25rem] sm:text-[1.375rem] leading-[1.45] font-semibold tracking-[-0.02em] [text-wrap:balance] text-black/90 dark:text-white/90 transition-colors group-hover:text-[var(--primary)]">
+                    {title}
+                </h2>
+
+                {excerpt && (
+                    <p class="mt-2.5 max-w-[44rem] text-[0.9375rem] sm:text-base leading-[1.75] text-50 line-clamp-2">
+                        {excerpt}
+                    </p>
+                )}
+
+                <div class="mt-5 pt-4 flex items-center gap-3 border-t border-[var(--border-subtle)] text-[0.8125rem] text-30">
+                    <div class="hidden sm:flex min-w-0 items-center gap-2 truncate">
+                        {visibleTags.map((tag) => (
+                            <span class="inline-flex items-center gap-1 shrink-0">
+                                <span class="text-[var(--primary)]">#</span>{tag}
+                            </span>
+                        ))}
+                    </div>
+                    <span class="sm:hidden min-w-0 truncate">{visibleTags.join(" · ")}</span>
+                    <span class="ml-auto shrink-0 tabular-nums">
+                        {remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
+                    </span>
+                    <span class="read-more flex items-center gap-1 shrink-0 font-medium text-[var(--primary)]">
+                        阅读
+                        <Icon name="material-symbols:arrow-right-alt-rounded" class="text-lg" />
+                    </span>
+                </div>
             </div>
-            <span class="sm:hidden min-w-0 truncate">{visibleTags.join(" · ")}</span>
-            <span class="ml-auto shrink-0 tabular-nums">
-                {remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-            </span>
-            <span class="read-more flex items-center gap-1 shrink-0 font-medium text-[var(--primary)]">
-                阅读
-                <Icon name="material-symbols:arrow-right-alt-rounded" class="text-lg" />
-            </span>
         </div>
     </a>
 </article>
